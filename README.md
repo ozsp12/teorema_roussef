@@ -4,6 +4,10 @@
 
 [![Verificação matemática](https://github.com/ozsp12/teorema_roussef/actions/workflows/verify.yml/badge.svg)](https://github.com/ozsp12/teorema_roussef/actions/workflows/verify.yml)
 
+> “Não acho que quem ganhar ou quem perder, nem quem ganhar nem perder, vai ganhar ou perder. Vai todo mundo perder.”
+>
+> — Dilma Rousseff, 29 de setembro de 2010. [Registro audiovisual e transcrição na descrição do vídeo (Poder360)](https://www.youtube.com/watch?v=fVZywErGTc8).
+
 ## Resumo
 
 Este trabalho investiga as condições matemáticas sob as quais todos os participantes de um conflito experimentam uma perda de utilidade relativamente a um estado de referência. Motivado por uma declaração de Dilma Rousseff de 29 de setembro de 2010, o estudo desenvolve uma formalização em lógica de predicados e teoria dos jogos, estabelece condições necessárias e suficientes para a perda universal e analisa um jogo simétrico de coordenação. A metodologia combina demonstrações analíticas, verificação simbólica por satisfatibilidade em aritmética linear real (LRA) e especificações formais em Lean 4. A denominação do teorema é didática; os resultados dizem respeito aos modelos matemáticos propostos, não à validade empírica da declaração original.

@@ -1,0 +1,70 @@
+name: Verificação matemática
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sympy:
+    name: Consultas simbólicas (SymPy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Instalar dependências
+        run: python -m pip install -r requirements.txt
+      - name: Reexecutar as 15 consultas
+        run: python src/reproduzir.py --saida resultados-ci
+      - name: Comparar com os resultados registrados
+        run: |
+          diff -u results/verificacao_dilma_v2.log resultados-ci/verificacao_dilma_v2.log
+          diff -u results/consultas_lra.csv resultados-ci/consultas_lra.csv
+      - name: Disponibilizar resultados
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados-sympy
+          path: resultados-ci/
+          if-no-files-found: warn
+
+  lean:
+    name: Demonstrações e axiomas (Lean 4)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: leanprover/lean-action@v1
+        with:
+          use-mathlib-cache: 'true'
+          build: 'true'
+          test: 'false'
+          lint: 'false'
+      - name: Verificar as sete declarações
+        shell: bash
+        run: |
+          set -o pipefail
+          lake env lean -DwarningAsError=true src/DilmaRousseff.lean 2>&1 | tee lean.log
+      - name: Auditar dependências axiomáticas
+        shell: bash
+        run: |
+          set -o pipefail
+          python src/auditar_lean.py lean.log | tee auditoria-lean.log
+      - name: Disponibilizar logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados-lean
+          path: |
+            lean.log
+            auditoria-lean.log
+            lake-manifest.json
+          if-no-files-found: warn

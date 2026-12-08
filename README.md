@@ -1,5 +1,7 @@
 # O teorema de Dilma Rousseff
 
+[![Verificação matemática](https://github.com/ozsp12/teorema_roussef/actions/workflows/verify.yml/badge.svg)](https://github.com/ozsp12/teorema_roussef/actions/workflows/verify.yml)
+
 Uma formalização lógica e em teoria dos jogos da perda universal, com verificação simbólica e especificação em Lean 4.
 
 Este projeto educacional toma como motivação uma declaração de Dilma Rousseff, proferida em 29 de setembro de 2010, e investiga modelos matemáticos nos quais todos os participantes de um conflito podem ter utilidade líquida negativa, inclusive o vencedor. A denominação do teorema é uma convenção didática; os resultados são condicionais às hipóteses do modelo, não uma demonstração empírica da declaração política original.
@@ -31,6 +33,7 @@ Sejam a ≥ 0 a recompensa bruta pela vitória e c o custo comum. As utilidades 
 | [`paper/`](paper/) | Pasta reservada para o manuscrito; publicação do PDF e do LaTeX ainda não autorizada. |
 | `lean-toolchain`, `lakefile.toml` | Versões do Lean 4 e Mathlib. |
 | `requirements.txt` | Dependência Python fixada. |
+| [`.github/workflows/verify.yml`](.github/workflows/verify.yml) | Integração contínua com jobs independentes para SymPy e Lean. |
 
 ## Reprodução dos testes
 

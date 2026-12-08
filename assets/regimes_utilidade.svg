@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="480" viewBox="0 0 680 480" role="img" aria-labelledby="t d">
+<title id="t">Regimes de utilidade líquida</title><desc id="d">Para a e c não negativos, acima de c=a ocorre perda universal.</desc>
+<rect width="680" height="480" fill="white"/>
+<g font-family="DejaVu Sans, Arial, sans-serif" fill="#172b40">
+<text x="340" y="35" text-anchor="middle" font-size="21" font-weight="bold">Regimes de utilidade líquida</text>
+
+<path d="M115 410V90H435Z" fill="#d9e8f5"/>
+<path d="M115 410H435V90Z" fill="#fae8cd"/>
+<path d="M115 410L435 90" stroke="#172b40" stroke-width="2"/>
+<g stroke="#172b40" stroke-width="1.6" fill="none"><path d="M115 410V62m-5 10 5-10 5 10M115 410H455m-10-5 10 5-10 5"/></g>
+<g font-size="15" font-style="italic"><text x="104" y="55">c</text><text x="465" y="416">a</text><text x="99" y="430" font-style="normal">0</text></g>
+<g text-anchor="middle"><text x="205" y="165" font-size="21" font-weight="bold">c &gt; a</text><text x="205" y="190" font-size="15">Todos perdem</text><text x="345" y="335" font-size="21" font-weight="bold">c &lt; a</text><text x="345" y="360" font-size="15">Vitória lucrativa</text></g>
+<text x="445" y="89" font-size="16">c = a</text><text x="445" y="112" font-size="13">Vitória neutra</text>
+<text x="340" y="460" text-anchor="middle" font-size="13">Modelo: U(V) = a − c, U(E) = −c, U(D) = −a − c.</text>
+</g></svg>

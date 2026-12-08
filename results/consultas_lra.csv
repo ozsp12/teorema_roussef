@@ -1,0 +1,16 @@
+id,consulta,resultado,situacao
+01,Hipóteses consistentes,SAT,OK
+02,Vitória não negativa,UNSAT,OK
+03,Empate não negativo,UNSAT,OK
+04,Derrota não negativa,UNSAT,OK
+05,Necessidade da perda estrita,UNSAT,OK
+06,Vitória não nula na fronteira,UNSAT,OK
+07,Ganho positivo na fronteira,UNSAT,OK
+08,Soma negativa com ganho positivo,SAT,OK
+09,Soma do conflito não negativa,UNSAT,OK
+10,Contraexemplo ao critério geral,UNSAT,OK
+11,"Desvio não prejudicial em (E,E)",UNSAT,OK
+12,Ganho quando c >= a,UNSAT,OK
+13,Ausência de ganho quando c < a,UNSAT,OK
+14,"Limiar de risco de (N,N)",UNSAT,OK
+15,"Limiar de risco de (E,E)",UNSAT,OK

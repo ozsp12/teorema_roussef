@@ -1,0 +1,624 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[brazil]{babel}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[a4paper,margin=2.65cm]{geometry}
+\usepackage{microtype,booktabs,array,fvextra,tikz,xurl}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\urlstyle{same}
+\hypersetup{pdftitle={O teorema de Dilma Rousseff: Uma formalização lógica e em teoria dos jogos da perda universal, com verificação simbólica em SymPy e verificação formal em Lean 4},pdfauthor={Osvaldo L. Santos-Pereira}}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{0pt}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Teorema}[section]
+\newtheorem{proposition}[theorem]{Proposição}
+\newtheorem{corollary}[theorem]{Corolário}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definição}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Observação}
+\newcommand{\R}{\mathbb R}
+\newcommand{\U}{\mathcal U}
+\newcommand{\Sset}{\mathcal S}
+\renewcommand{\proofname}{Demonstração}
+\DefineVerbatimEnvironment{Code}{Verbatim}{fontsize=\small,frame=single,framesep=3mm,rulecolor=\color{black!25},breaklines=true,breakanywhere=false}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small O teorema de Dilma Rousseff}
+\fancyhead[R]{\small O. L. Santos-Pereira}
+\fancyfoot[C]{\thepage}
+\renewcommand{\footrulewidth}{0.4pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0.4pt}%
+}
+\setlength{\headheight}{14pt}
+\title{\textbf{O teorema de Dilma Rousseff}\\[4pt]\large Uma formalização lógica e em teoria dos jogos da perda universal, com verificação simbólica em SymPy e verificação formal em Lean 4}
+\author{Osvaldo L. Santos-Pereira\\[3pt]\small Instituto de Física, Universidade Federal do Rio de Janeiro (UFRJ)\\[-1pt]\small \href{mailto:olsp@if.ufrj.br}{olsp@if.ufrj.br}\enspace$\vert$\enspace ORCID: \href{https://orcid.org/0000-0003-2231-517X}{0000-0003-2231-517X}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A partir de uma declaração de Dilma Rousseff em setembro de 2010, investigamos as condições lógicas e matemáticas da perda universal em uma disputa. Uma interpretação literal conduz a uma contradição sob as hipóteses adotadas. Distinguindo vitória relativa de utilidade líquida, demonstramos que, para uma recompensa $a\geq0$ e um custo comum $c$, todos os resultados apresentam utilidade estritamente negativa se, e somente se, $c>a$. Generalizamos o critério a múltiplos participantes e analisamos um jogo de coordenação do tipo caça ao cervo, com dois equilíbrios de Nash estritos, um equilíbrio misto e limiar de dominância de risco em $c=2a$. Os resultados analíticos são complementados por quinze consultas simbólicas em SymPy e sete declarações verificadas pelo núcleo do Lean~4, com auditoria axiomática. A denominação do teorema é didática e não implica validação empírica da declaração original.
+\end{abstract}
+\noindent\textbf{Palavras-chave:} lógica de predicados; teoria dos jogos; utilidade; equilíbrio de Nash; Lean 4; verificação simbólica.
+
+% Sumário compacto: apenas seções principais, incluindo referências e apêndices.
+\begingroup
+\hypersetup{linkcolor=black}
+\setcounter{tocdepth}{1}
+\makeatletter
+\renewcommand*{\l@section}{\@dottedtocline{1}{0em}{2em}}
+\makeatother
+\normalsize
+\tableofcontents
+\endgroup
+
+\clearpage
+\section{Introdução e contexto histórico}\label{sec:intro}
+Em 29 de setembro de 2010, Dilma Rousseff, então candidata à Presidência da República, reuniu-se em Brasília com lideranças religiosas. A discussão envolvia sua posição diante da possibilidade de um plebiscito sobre o aborto. Conforme o relato contemporâneo do \emph{Jornal do Comércio}, a candidata se opôs à consulta naquele contexto, argumentando que ela dividiria o país e que a insatisfação persistiria em um dos lados, independentemente do resultado \cite{jornal}. O registro audiovisual posteriormente publicado pelo Poder360 traz, em sua descrição textual, a seguinte formulação \cite{video}:
+\begin{quote}
+``Não acho que quem ganhar ou quem perder, nem quem ganhar nem perder, vai ganhar ou perder. Vai todo mundo perder.''
+\end{quote}
+A frase passou a circular separadamente do contexto em que foi pronunciada. Seu interesse para a matemática não reside no juízo político sobre a realização da consulta, mas no problema semântico associado à repetição das palavras \emph{ganhar} e \emph{perder}. Em uma leitura estrita, ganhar e perder parecem ser simultaneamente negados e afirmados. Em outra leitura, ganhar uma votação e obter um benefício líquido são operações distintas, comparáveis à distinção entre uma receita bruta e um resultado contábil após a dedução dos custos.
+
+O título do vídeo apresenta a variante ``nem quem ganhar ou perder'', enquanto a descrição utiliza a redação citada acima. Os registros de 29 de setembro de 2010 do \emph{Jornal do Comércio}, de Porto Alegre, e do \emph{Jornal de Brasília}, publicado às 15h19, apresentam uma formulação alternativa: ``O que ganhar ou perder? Vai todo mundo perder'', seguida de uma explicação sobre a insatisfação de um dos lados \cite{jornal,jbr}. Na mesma data, às 16h17, o \emph{Correio Braziliense} registra: ``não é possível dizer quem vai ganhar ou perder. Nesse caso os dois lados perdem'' \cite{correio}. Essas diferenças entre os registros reforçam a necessidade de declarar qual interpretação semântica se pretende formalizar. A transcrição adotada aqui é a da descrição do vídeo; seu áudio não foi conferido independentemente.
+
+O objetivo deste artigo é investigar a segunda interpretação sem abandonar a primeira. Para isso, distinguimos três níveis: a consistência lógica de uma proposição; sua validade dedutiva dentro de um modelo matemático; e a adequação empírica do modelo à situação histórica. Uma contradição no primeiro nível não demonstra que a intenção comunicativa do enunciador era contraditória. Do mesmo modo, uma prova no segundo nível não basta para justificar a afirmação política no terceiro.
+
+A expressão \emph{teorema de Dilma Rousseff}, empregada daqui em diante, designa um resultado elementar sobre utilidades líquidas. Ela é uma denominação informal introduzida para este estudo, não um teorema historicamente atribuído à ex-presidente. A contribuição é expositiva: explicitar as hipóteses que tornam rigorosa uma expressão de linguagem natural, explorar seus limites e mostrar como verificar as implicações matemáticas por diferentes métodos computacionais.
+
+\section{Fundamentação e revisão bibliográfica}\label{sec:lit}
+
+A fundamentação do problema reúne duas vertentes complementares. A primeira diz respeito à representação de preferências, pagamentos e conflitos na teoria dos jogos; a segunda, à formalização de proposições e à verificação de suas consequências. Esta seção apresenta os trabalhos que sustentam a construção do modelo de utilidade e a metodologia computacional adotada nas seções seguintes.
+
+\subsection{Jogos, preferências e utilidades}
+A sistematização moderna da teoria dos jogos encontra-se na obra de von Neumann e Morgenstern \cite{vnm}, publicada originalmente em 1944. A representação de situações de interação por estratégias e pagamentos permite separar o evento observado da avaliação que cada participante faz desse evento. No trabalho de Nash \cite{nash}, publicado em 1950, a noção de equilíbrio é formulada a partir da impossibilidade de melhorar unilateralmente a utilidade, dados os comportamentos dos demais jogadores. A exposição de Osborne e Rubinstein \cite{osborne} desenvolve essas ideias no contexto de jogos estratégicos, preferências, racionalidade e equilíbrio.
+
+A literatura sobre conflitos e negociação, em particular o trabalho de Schelling \cite{schelling}, oferece uma motivação conceitual adicional: interesses opostos em uma dimensão podem coexistir com interesses comuns em outra. Dois agentes podem disputar um benefício divisível, mas compartilhar o interesse em evitar custos de confronto. A representação adotada neste artigo é uma versão elementar dessa separação entre vantagem competitiva e custo comum, sem pretensão de reproduzir um modelo empírico de negociação política.
+
+\subsection{Formalização e verificação computacional}
+Em matemática formalizada, a proposição é representada na linguagem de um sistema lógico e sua demonstração é expressa de maneira verificável por máquina. O Lean 4, descrito por de Moura e Ullrich \cite{lean}, utiliza teoria dos tipos dependentes e uma arquitetura na qual táticas e mecanismos de elaboração auxiliam a construção de termos de prova. A biblioteca Mathlib fornece definições, resultados e procedimentos de automação para uma extensa coleção de objetos matemáticos \cite{mathlib}. A aceitação de uma prova pelo núcleo não deve ser confundida com a adequação de seu enunciado à intenção original.
+
+Um método complementar consiste em procurar contraexemplos por meio de satisfatibilidade módulo teorias (SMT, \emph{satisfiability modulo theories}). Neste artigo empregamos o módulo lógico da biblioteca SymPy \cite{sympy,sympydoc}, em sua modalidade de aritmética linear real (LRA). O princípio lógico subjacente ao procedimento e a distinção entre esse tipo de verificação e a certificação de termos de prova são discutidos na Seção~\ref{sec:prelim}.
+
+\section{Preliminares}
+\label{sec:prelim}
+
+Esta seção reúne as definições usadas no restante do texto, em cinco blocos: a lógica de predicados com domínios possivelmente vazios, a distinção entre máximo e supremo, a representação de preferências por utilidades e o papel do estado de referência, os conceitos básicos de jogos estratégicos e, por fim, a relação entre validade, satisfatibilidade e prova verificada por máquina. Os conceitos e resultados gerais desta seção são clássicos; o objetivo é fixar notação e explicitar as hipóteses que as seções seguintes usam sem repetir.
+
+\subsection{Predicados, quantificadores e domínio vazio}
+
+Um predicado sobre um conjunto $I$ é uma função $G\colon I\to\{\text{falso},\text{verdadeiro}\}$; escrevemos $G(i)$ para indicar que $G$ vale em $i$. A proposição universal $\forall i\in I,\;G(i)$ é verdadeira quando $G$ vale em cada elemento de $I$, e a existencial $\exists i\in I,\;G(i)$ quando vale em pelo menos um. As duas se relacionam pelas leis de De Morgan para quantificadores,
+\begin{equation}
+\neg\,\forall i\in I,\;G(i)\;\Longleftrightarrow\;\exists i\in I,\;\neg G(i),
+\label{eq:prel-demorgan}
+\end{equation}
+das quais a direção $(\Leftarrow)$ é válida na lógica intuicionista; para a direção $(\Rightarrow)$, em geral, emprega-se um princípio clássico, como o terceiro excluído. Se $I=\varnothing$, toda proposição universal sobre $I$ é verdadeira por vacuidade e toda existencial é falsa, inclusive $\forall i\in I,\;\bigl(G(i)\wedge\neg G(i)\bigr)$. Por essa razão, um argumento que deriva uma contradição a partir de hipóteses universais precisa de uma testemunha $i_0\in I$, e a hipótese $I\neq\varnothing$ deve aparecer no enunciado. Escrevemos $\bot$ para a proposição falsa; obter $\bot$ de um conjunto de hipóteses significa mostrar que elas são mutuamente incompatíveis. Em Lean, a testemunha aparece como um argumento explícito \texttt{(x : X)}, e a regra que transforma $P(x)$ em $G(x)\vee P(x)$ é o construtor \texttt{Or.inr}.
+
+\subsection{Máximo, supremo e desigualdades estritas}
+
+Seja $S\ne\varnothing$ e seja $f\colon S\to\mathbb{R}$ limitada superiormente. O supremo $\sup_{s\in S}f(s)$ é o menor número real $M$ tal que $f(s)\le M$ para todo $s$; ele existe pela completude de $\mathbb{R}$. Quando existe $s^\ast\in S$ com $f(s^\ast)=\sup_s f(s)$, dizemos que o supremo é atingido e o chamamos de máximo. Todo conjunto finito não vazio de números reais possui máximo. A distinção importa para desigualdades estritas: para um número $c$, vale
+\begin{equation}
+c>\sup_{s\in S}f(s)\;\Longrightarrow\;\forall s\in S,\;f(s)<c,
+\label{eq:prel-sup}
+\end{equation}
+mas a recíproca é garantida quando o supremo é atingido. Se apenas $\forall s,\;f(s)<c$ for conhecido, conclui-se somente $\sup_s f(s)\le c$. A perda de estritude na passagem ao supremo é a razão pela qual a Subseção~\ref{subsec:sup} distingue os casos finito e infinito, e pela qual a margem uniforme $\varepsilon>0$ discutida após o Teorema~\ref{thm:general} produz uma conclusão mais forte do que a negatividade ponto a ponto.
+
+\subsection{Preferências, utilidade e estado de referência}
+
+Uma relação de preferência $\succsim$ sobre um conjunto de estados $S$ é uma relação binária completa e transitiva; $s\succsim s'$ lê-se \emph{$s$ é ao menos tão bom quanto $s'$}, e $s\succ s'$ indica preferência estrita. Uma função $u\colon S\to\mathbb{R}$ representa $\succsim$ quando $s\succsim s'\iff u(s)\ge u(s')$. Se $u$ representa $\succsim$ e $\varphi\colon\mathbb{R}\to\mathbb{R}$ é estritamente crescente, então $\varphi\circ u$ também a representa; por isso uma utilidade puramente ordinal não confere significado ao nível nem ao sinal de $u(s)$. O sinal da diferença em relação a um estado de referência $s_0$, ao contrário, é invariante sob qualquer $\varphi$ estritamente crescente:
+\begin{equation}
+u(s)-u(s_0)<0\;\Longleftrightarrow\;\varphi\bigl(u(s)\bigr)-\varphi\bigl(u(s_0)\bigr)<0\;\Longleftrightarrow\;s_0\succ s.
+\label{eq:prel-ref}
+\end{equation}
+Assim, a proposição \emph{todos perdem}, lida como $s_0\succ_i s$ para todo participante $i$ e todo resultado $s$, é uma afirmação ordinal: depende apenas das preferências e da escolha de $s_0$. Os parâmetros $a$ e $c$ da Seção~\ref{sec:model}, por outro lado, são grandezas cardinais. Na teoria de von Neumann e Morgenstern, uma utilidade cuja esperança representa as preferências sobre loterias é única a menos de transformações afins positivas $u\mapsto\alpha u+\beta$, com $\alpha>0$ \cite{vnm}; sob tais transformações, a condição $c>a$ é preservada, porque $a$ e $c$ são diferenças de utilidade e ambos ficam multiplicados por $\alpha$. A decomposição aditiva em vantagem e custo é uma estrutura cardinal do modelo. O cálculo de utilidades esperadas nas Subseções~\ref{subsec:lotteries} e~\ref{subsec:mixed} também requer a representação apropriada de preferências sobre loterias. Nenhuma dessas estruturas adicionais é necessária para enunciar qualitativamente a perda universal.
+
+\subsection{Jogos estratégicos e equilíbrio}
+
+Um jogo estratégico finito de dois jogadores consiste em conjuntos de estratégias puras $A_1$ e $A_2$ e funções de pagamento $\pi_i\colon A_1\times A_2\to\mathbb{R}$, $i\in\{1,2\}$. Um perfil é um par $(x_1,x_2)\in A_1\times A_2$. A estratégia $x_1$ é melhor resposta a $x_2$ quando $\pi_1(x_1,x_2)\ge\pi_1(y_1,x_2)$ para todo $y_1\in A_1$, e analogamente para o jogador 2. Um equilíbrio de Nash é um perfil no qual cada estratégia é melhor resposta à do outro jogador; o equilíbrio é estrito quando as desigualdades são estritas para toda alternativa $y_i\neq x_i$, isto é, quando todo desvio unilateral reduz o pagamento de quem desvia \cite{nash,osborne}. Um perfil $x$ domina $y$ estritamente no sentido de Pareto quando $\pi_i(x)>\pi_i(y)$ para ambos os jogadores.
+
+Uma estratégia mista do jogador $i$ é uma distribuição de probabilidade sobre $A_i$, e os pagamentos passam a ser utilidades esperadas. Em um jogo $2\times2$, se o adversário escolhe a segunda estratégia com probabilidade $q$, o jogador só atribui probabilidade positiva às duas estratégias se ambas lhe derem a mesma utilidade esperada. Esse princípio de indiferença determina os equilíbrios completamente mistos: cada jogador escolhe sua probabilidade de modo a tornar o outro indiferente.
+
+Os jogos simétricos $2\times2$ classificam-se pela ordenação de quatro pagamentos do jogador linha: $R$, recompensa da cooperação mútua; $T$, pagamento de quem deixa de cooperar sozinho; $P$, punição do confronto mútuo; e $S$, pagamento de quem coopera sozinho. A ordenação $T>R>P>S$ caracteriza o dilema do prisioneiro, no qual não cooperar é estritamente dominante e o único equilíbrio é Pareto-dominado. A ordenação $R>T>P>S$ caracteriza a caça ao cervo, um jogo de coordenação com dois equilíbrios puros estritos, dos quais o cooperativo domina o outro no sentido de Pareto \cite{skyrms}. Nesse caso surge o problema da seleção de equilíbrio. Harsanyi e Selten \cite{harsanyi} distinguem a dominância de pagamento, que favorece o equilíbrio Pareto-superior, da dominância de risco, que, em um jogo simétrico de dois jogadores e duas estratégias, favorece o equilíbrio cujo desvio unilateral implica a maior redução de pagamento (ou, equivalentemente, o maior produto das perdas individuais por desvio). Em jogos simétricos $2\times2$ de coordenação, o equilíbrio cooperativo domina pelo risco exatamente quando
+\begin{equation}
+R-T>P-S,
+\label{eq:prel-risk}
+\end{equation}
+condição equivalente a ser a cooperação a única melhor resposta a um adversário que escolhe cada estratégia com probabilidade $1/2$. O jogo da Seção~\ref{sec:game} pertence a essa classe, com $R=0$, $T=a-c$, $P=-c$ e $S=-a-c$; a desigualdade \eqref{eq:prel-risk} reduz-se então a $c>2a$.
+
+\subsection{Validade, satisfatibilidade e prova verificada}
+
+Uma fórmula é satisfatível quando existe uma atribuição de valores às suas variáveis que a torna verdadeira, e válida quando toda atribuição admissível na teoria de fundo a torna verdadeira. Para hipóteses $H$ e conclusão $C$,
+\begin{equation}
+H\Rightarrow C\ \text{é válida}\;\Longleftrightarrow\;H\wedge\neg C\ \text{é insatisfatível}.
+\label{eq:prel-dual}
+\end{equation}
+Um solucionador de satisfatibilidade módulo teorias combina a busca booleana com procedimentos de decisão para uma teoria de fundo, como a aritmética linear sobre os reais, na qual as variáveis são números reais e os átomos são desigualdades lineares \cite{barrett}. Essa teoria é decidível, e o procedimento padrão baseia-se no método simplex \cite{dutertre}; por isso, uma resposta de insatisfatibilidade, se produzida corretamente pelo solucionador, cobre todos os pares reais $(a,c)$, sem amostragem numérica. Duas cautelas acompanham o método. Primeiro, \eqref{eq:prel-dual} torna qualquer implicação válida quando $H$ é insatisfatível, de modo que a consistência das hipóteses deve ser testada separadamente. Segundo, termos não lineares, como o produto $cq$ que aparece no equilíbrio misto, ficam fora da aritmética linear.
+
+Em um assistente de provas baseado em teoria dos tipos, como o Lean, proposições são tipos e uma demonstração de $P$ é um termo do tipo $P$; essa correspondência é conhecida como isomorfismo de Curry--Howard \cite{curry}. As táticas, como \texttt{cases}, \texttt{linarith} e \texttt{norm\_num}, são programas que constroem esses termos, e o núcleo do Lean verifica o termo resultante independentemente da tática que o produziu. O comando \texttt{\#print axioms} lista os axiomas dos quais uma demonstração depende. Na Mathlib, é usual aparecerem \texttt{propext}, \texttt{Classical.choice} e \texttt{Quot.sound}; a ocorrência de \texttt{sorryAx} indica uma lacuna de demonstração e invalida a certificação \cite{audit}.
+
+\section{Análise lógica da declaração}\label{sec:logic}
+
+A análise da declaração parte da distinção entre a linguagem natural e os enunciados de um sistema formal. Investigamos inicialmente a incompatibilidade de uma interpretação literal em que ganhar e perder conservam o mesmo significado em todas as ocorrências. Em seguida, separamos o resultado relativo da disputa da variação de utilidade, obtendo uma formulação da perda universal que não incorre nessa contradição.
+
+\subsection{Leitura literal e contradição}
+Seja $I$ um conjunto não vazio de indivíduos, e sejam $G,P:I\to\{\text{falso},\text{verdadeiro}\}$ dois predicados: $G(i)$ significa que $i$ ganha; $P(i)$ significa que $i$ perde. Uma leitura deliberadamente literal da primeira parte da frase consiste em postular
+\begin{align}
+ H_1&:\quad \forall i\in I,\ \neg(G(i)\lor P(i)),\label{eq:h1}\\
+ H_2&:\quad \forall i\in I,\ P(i).\label{eq:h2}
+\end{align}
+A primeira hipótese afirma que ninguém ganha nem perde. A segunda afirma que todos perdem. Esta é uma tradução possível, e não a única tradução gramatical do enunciado oral.
+
+\begin{proposition}[Incompatibilidade literal]\label{prop:literal}
+Se $I\ne\varnothing$, as hipóteses \eqref{eq:h1} e \eqref{eq:h2} são incompatíveis.
+\end{proposition}
+\begin{proof}
+Escolha $i_0\in I$. Por $H_2$, vale $P(i_0)$ e, por introdução da disjunção, $G(i_0)\lor P(i_0)$. Mas $H_1$ implica $\neg(G(i_0)\lor P(i_0))$. Logo, obtemos uma contradição $\bot$.
+\end{proof}
+A demonstração independe do princípio do terceiro excluído: basta a lógica intuicionista. A não vacuidade do domínio é essencial, pois ambas as proposições universais são verdadeiras em um domínio vazio. A proposição não estabelece que a fala real é logicamente inconsistente; estabelece apenas a inconsistência das hipóteses específicas escolhidas para a leitura literal.
+
+\subsection{Separação dos predicados}
+Introduzimos agora $R(i,s)$, o resultado relativo do indivíduo $i$ na situação $s$, e $\Delta_i(s)$, sua variação de utilidade em relação a um estado de referência. Definimos
+\begin{align}
+ G_{\mathrm{rel}}(i,s)&\iff R(i,s)=\text{vitória},\\
+ G_{\mathrm{liq}}(i,s)&\iff \Delta_i(s)>0,\\
+ P_{\mathrm{liq}}(i,s)&\iff \Delta_i(s)<0.
+\end{align}
+O indivíduo pode satisfazer simultaneamente $G_{\mathrm{rel}}(i,s)$ e $P_{\mathrm{liq}}(i,s)$ sem violar qualquer princípio lógico, porque os predicados descrevem grandezas distintas. A interpretação alternativa da declaração é, então, a proposição
+\begin{equation}
+ \forall s\in\Sset,\ \forall i\in I,\quad \Delta_i(s)<0,
+ \label{eq:alllose}
+\end{equation}
+onde $\Sset$ representa somente os resultados possíveis da disputa, não o estado externo de referência. A afirmação de que ninguém obtém ganho líquido decorre imediatamente de \eqref{eq:alllose}. Sua recíproca, contudo, é falsa, pois utilidades nulas também são compatíveis com a ausência de ganhos positivos. Essa distinção será fundamental no tratamento do caso de fronteira.
+
+\section{Modelo elementar de utilidade}\label{sec:model}
+
+A distinção lógica estabelecida na seção anterior permite representar a perda universal por desigualdades entre benefícios e custos. Nesta seção, introduzimos um modelo simétrico de três resultados, demonstramos a condição necessária e suficiente para a negatividade das utilidades e caracterizamos sua fronteira. A análise é estendida a resultados aleatórios por meio da utilidade esperada.
+
+\subsection{Resultados e custos}
+Considere o conjunto $\mathcal R=\{V,E,D\}$, correspondente a vitória, empate e derrota. Seja $a\geq0$ a magnitude da vantagem bruta e $c\in\R$ o parâmetro de custo comum. Na interpretação usual de custo incorrido, $c\geq0$; admitimos valores reais no modelo algébrico, pois a caracterização da perda universal independe dessa restrição. Tomamos a utilidade do estado sem disputa como zero. Definimos o ganho bruto $g$ e a utilidade líquida $U$ por
+\begin{equation}
+ g(r)=\begin{cases}a,&r=V,\\0,&r=E,\\-a,&r=D,\end{cases}
+ \qquad U(r)=g(r)-c.
+ \label{eq:utility}
+\end{equation}
+Em particular,
+\begin{equation}
+ U(V)=a-c,\quad U(E)=-c,\quad U(D)=-a-c.
+ \label{eq:three}
+\end{equation}
+A hipótese de um custo comum e uma vantagem simétrica é uma escolha de modelagem. Não é deduzida da fala original. A utilidade é expressa em unidades abstratas, sem atribuir valores monetários a consequências sociais ou políticas.
+
+\subsection{Teorema da perda universal}
+\begin{theorem}[Dilma Rousseff]\label{thm:dilma}
+Sejam $a,c\in\R$ com $a\geq0$. Para a função $U$ definida em \eqref{eq:utility}, são equivalentes:
+\begin{align}
+ &\forall r\in\mathcal R,\quad U(r)<0;\label{eq:condition1}\\
+ &\max_{r\in\mathcal R}U(r)<0;\label{eq:condition2}\\
+ &c>a.\label{eq:condition3}
+\end{align}
+\end{theorem}
+\begin{proof}
+Como $a\geq0$, temos $-a-c\leq-c\leq a-c$. Assim, $\max_{r\in\mathcal R}U(r)=a-c$. A equivalência entre \eqref{eq:condition1} e \eqref{eq:condition2} segue da existência de um máximo no conjunto finito não vazio. Por sua vez, \eqref{eq:condition2} equivale a $a-c<0$, ou seja, a \eqref{eq:condition3}.
+\end{proof}
+O teorema estabelece uma condição necessária e suficiente, mais forte do que a implicação inicialmente sugerida pela declaração. Se até o melhor resultado possível é negativo, todos os resultados são negativos. A perda mínima garantida é $c-a>0$, enquanto a perda máxima é $c+a$.
+
+\begin{corollary}[Ausência de ganho positivo]\label{cor:boundary}
+Nas hipóteses do Teorema~\ref{thm:dilma}, $U(r)\leq0$ para todo $r\in\mathcal R$ se, e somente se, $c\geq a$.
+\end{corollary}
+\begin{proof}
+O máximo das três utilidades é $a-c$, logo a ausência de utilidade estritamente positiva equivale a $a-c\leq0$.
+\end{proof}
+A fronteira $c=a$ separa os regimes de perda universal e de existência de uma vitória lucrativa. No caso $c=a>0$, o vencedor tem utilidade nula, o empate tem utilidade $-a$ e a derrota tem utilidade $-2a$. Se $c=a=0$, todos os resultados são neutros. Quando $c<a$, a vitória tem utilidade positiva, o que refuta a perda universal, inclusive na extensão algébrica $c<0$. A Tabela~\ref{tab:regimes} resume essas possibilidades, e a Figura~\ref{fig:phase} apresenta sua geometria no plano dos parâmetros.
+
+\begin{table}[ht]
+\centering
+\caption{Regimes de utilidade líquida, para $a>0$ e $c\geq0$.}
+\label{tab:regimes}
+\begin{tabular}{llll}
+\toprule
+Regime & Vitória & Empate & Derrota\\
+\midrule
+$c=0$ & $a>0$ & $0$ & $-a<0$\\
+$0<c<a$ & $a-c>0$ & $-c<0$ & $-a-c<0$\\
+$c=a$ & $0$ & $-a<0$ & $-2a<0$\\
+$c>a$ & $a-c<0$ & $-c<0$ & $-a-c<0$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.92cm,y=0.92cm,>=stealth]
+\fill[blue!12] (0,0)--(0,4.6)--(4.6,4.6)--cycle;
+\fill[orange!15] (0,0)--(4.6,0)--(4.6,4.6)--cycle;
+\draw[->] (0,0)--(5.2,0) node[right] {$a$};
+\draw[->] (0,0)--(0,5.0) node[above] {$c$};
+\draw[thick] (0,0)--(4.6,4.6) node[above right] {$c=a$};
+\node[align=center] at (1.35,3.35) {$c>a$\\Todos perdem};
+\node[align=center] at (3.4,1.2) {$c<a$\\Vitória lucrativa};
+\node[below left] at (0,0) {$0$};
+\end{tikzpicture}
+\caption{Diagrama de regimes no primeiro quadrante. A reta $c=a$ representa a fronteira entre os dois regimes.}
+\label{fig:phase}
+\end{figure}
+
+\subsection{Resultados aleatórios}\label{subsec:lotteries}
+Sejam $p_V,p_E,p_D\geq0$, com $p_V+p_E+p_D=1$, as probabilidades dos três resultados. Sob a hipótese de que $U$ é uma utilidade cardinal apropriada à avaliação de loterias, a utilidade esperada é
+\begin{equation}
+ \mathbb E[U]=a(p_V-p_D)-c\leq a-c.
+\end{equation}
+Assim, $c>a$ implica $\mathbb E[U]<0$ para qualquer distribuição de probabilidades, mesmo quando a vitória é certa. A recíproca também vale quando se exige negatividade para \emph{toda} distribuição, pois podemos escolher $p_V=1$. Negatividade para uma distribuição particular, entretanto, não implica perda em todos os resultados possíveis.
+
+\section{Generalização a múltiplos participantes}\label{sec:general}
+
+O modelo elementar admite uma extensão na qual tanto os benefícios quanto os custos dependem do participante e do resultado da disputa. Estabelecemos um critério geral de perda universal, distinguimos a negatividade pontual da existência de uma margem uniforme e examinamos o papel da cardinalidade do conjunto de resultados. Por fim, mostramos que a negatividade da soma dos pagamentos não é suficiente para caracterizar perdas individuais universais.
+
+\subsection{Critério pontual e margem de perda}
+Sejam $I$ e $\Sset$ conjuntos não vazios de jogadores e resultados. Para cada $i\in I$ e $s\in\Sset$, definimos o benefício bruto $b_i(s)$ e o custo $k_i(s)$, ambos reais, com $k_i(s)\geq0$. Escrevemos a utilidade líquida como
+\begin{equation}
+ \Delta_i(s)=b_i(s)-k_i(s).
+\end{equation}
+\begin{theorem}[Critério geral de perda universal]\label{thm:general}
+Se existirem números reais $B_i$ tais que, para todo $i\in I$ e $s\in\Sset$,
+\begin{equation}
+ b_i(s)\leq B_i<k_i(s),
+ \label{eq:bound}
+\end{equation}
+então $\Delta_i(s)<0$ para todo $i,s$.
+\end{theorem}
+\begin{proof}
+Da transitividade, $b_i(s)<k_i(s)$; subtraindo $k_i(s)$ de ambos os lados, obtemos a conclusão.
+\end{proof}
+A condição pontual necessária e suficiente é simplesmente $k_i(s)>b_i(s)$ para cada par $(i,s)$. O Teorema~\ref{thm:general} fornece uma condição suficiente em termos de limites superiores de benefício, que pode ser mais fácil de verificar. Se existir uma margem uniforme $\varepsilon>0$ tal que $k_i(s)\geq B_i+\varepsilon$ para todos os pares, então $\Delta_i(s)\leq-\varepsilon$. Esta última propriedade é mais forte que a negatividade pontual quando os conjuntos são infinitos.
+
+\subsection{Custos constantes e o papel do supremo}\label{subsec:sup}
+Suponha que $k_i(s)=c_i$ independa de $s$ e que $b_i$ seja limitada superiormente. Se $\Sset$ for finito e não vazio, o critério exato para a perda de todos os jogadores em todos os resultados é
+\begin{equation}
+ \forall i\in I,\quad c_i>\max_{s\in\Sset} b_i(s).
+ \label{eq:finite}
+\end{equation}
+Para $\Sset$ infinito, $c_i>\sup_s b_i(s)$ continua sendo suficiente, mas pode deixar de ser necessário. Por exemplo, seja $\Sset=(0,1)$, $b(s)=s$ e $c=1$. Então $b(s)-c<0$ para todo $s$, embora $c=\sup_s b(s)$. Quando o supremo é atingido, a desigualdade estrita volta a ser necessária. A distinção entre máximo e supremo impede que uma propriedade de um modelo finito seja generalizada indevidamente.
+
+\subsection{Soma negativa não implica perda universal}
+Para um conjunto finito não vazio de $n$ participantes, a perda universal em um resultado $s$ implica
+\begin{equation}
+ W(s):=\sum_{i=1}^n\Delta_i(s)<0.
+\end{equation}
+A recíproca é falsa: o vetor $(1,-2)$ possui soma $-1$, mas o primeiro participante ganha. A interpretação de $W$ como bem-estar social exigiria ainda uma regra de comparação e agregação interpessoal de utilidades. Para os fins deste artigo, a soma é uma grandeza algébrica definida no modelo, não uma medida empiricamente identificada de bem-estar.
+
+Considere agora dois jogadores com benefícios brutos de soma zero e custos iguais $c$. Os pagamentos líquidos em caso de vitória do primeiro, empate ou vitória do segundo são, respectivamente,
+\begin{equation}
+ (a-c,-a-c),\qquad(-c,-c),\qquad(-a-c,a-c).
+ \label{eq:payoffpairs}
+\end{equation}
+A soma é sempre $-2c$. Para $c>0$, o conflito possui soma negativa em todos os resultados; para $c>a$, todos os pagamentos individuais são negativos. Em particular, o regime $0<c<a$ constitui um contraexemplo à equivalência entre soma negativa e perda universal.
+
+\section{Um jogo estratégico de escalada}\label{sec:game}
+
+A perda universal pode ser examinada também quando a ocorrência de confronto resulta das decisões dos próprios agentes. Construímos um jogo simétrico de coordenação, caracterizamos seus equilíbrios em estratégias puras e mistas e comparamos os critérios de dominância de Pareto e de risco. A análise estabelece como a relação entre a vantagem competitiva e o custo comum determina a estrutura de incentivos do jogo.
+
+Até aqui, os resultados foram considerados exógenos. Introduzimos agora decisões estratégicas. O jogo simétrico de dois participantes possui duas estratégias puras: $N$ (não escalar) e $E$ (escalar). O perfil $(N,N)$ representa o estado de referência, com pagamentos nulos. Uma escalada unilateral gera uma vantagem bruta $a$ para o agente que escala e uma desvantagem $-a$ para o outro, mas impõe um custo $c$ a ambos. Se os dois escalam, a vantagem relativa se anula e ambos suportam o custo. A matriz de pagamentos é
+\begin{equation}
+\begin{array}{c|cc}
+ & N & E\\\hline
+ N & (0,0) & (-a-c,a-c)\\
+ E & (a-c,-a-c) & (-c,-c)
+\end{array}
+\label{eq:game}
+\end{equation}
+Assumimos $c>a>0$. Os três perfis de confronto têm pagamentos estritamente negativos, mas o perfil de não confrontação não está incluído na classe de resultados do conflito. Essa distinção é necessária: se o estado de referência pertencesse a $\Sset$, a perda universal estrita em relação a ele seria impossível, pois sua diferença de utilidade é zero.
+
+\begin{proposition}[Equilíbrios puros e dominância de Pareto]\label{prop:nash}
+Para $c>a>0$, o jogo \eqref{eq:game} tem exatamente dois equilíbrios de Nash em estratégias puras, $(N,N)$ e $(E,E)$, ambos estritos. O primeiro domina estritamente o segundo no sentido de Pareto.
+\end{proposition}
+\begin{proof}
+Se o adversário joga $N$, a melhor resposta é $N$, pois $0>a-c$. Se o adversário joga $E$, a melhor resposta é $E$, pois $-c>-a-c$. Por simetria, as duas interseções de melhores respostas são precisamente $(N,N)$ e $(E,E)$. As desigualdades são estritas, de modo que ambos os equilíbrios são estritos. Finalmente, $0>-c$ para os dois jogadores, logo $(N,N)$ domina estritamente $(E,E)$.
+\end{proof}
+Essa construção mostra que a perda universal condicionada à ocorrência de confronto não exclui a existência de um equilíbrio estratégico de confronto. A mudança de uma única estratégia, enquanto o adversário mantém a sua, torna a posição individual ainda pior. Na notação da Seção~\ref{sec:prelim}, temos $R=0$, $T=a-c$, $P=-c$ e $S=-a-c$, de modo que $R>T>P>S$. Trata-se de uma caça ao cervo (\emph{stag hunt}) \cite{skyrms}, um jogo de coordenação com dois equilíbrios puros estritos, e não de um dilema do prisioneiro. Para todo $c>a>0$, nenhuma estratégia pura é dominante, pois a melhor resposta reproduz a estratégia do adversário.
+
+\subsection{Equilíbrio em estratégias mistas}\label{subsec:mixed}
+Seja $q\in[0,1]$ a probabilidade com que o adversário joga $E$. A diferença entre as utilidades esperadas de escalar e não escalar é
+\begin{align}
+ \pi(E;q)-\pi(N;q)
+ &=(1-q)(a-c)+q(-c)-q(-a-c)\\
+ &=a-c+cq.\label{eq:diff}
+\end{align}
+O ponto de indiferença é
+\begin{equation}
+ q_* = 1-\frac{a}{c}\in(0,1).\label{eq:qstar}
+\end{equation}
+Pela simetria do jogo, existe um equilíbrio misto em que ambos escalam com probabilidade $q_*$. Ele é o único equilíbrio completamente misto: qualquer equilíbrio com ambos os jogadores usando as duas estratégias exige que cada um torne o outro indiferente. Se apenas um jogador misturasse e o outro jogasse uma estratégia pura, as melhores respostas estritas demonstradas acima impediriam a mistura. A utilidade esperada individual no equilíbrio misto pode ser calculada pela estratégia $N$:
+\begin{equation}
+ \pi_*=-q_*(a+c)=-\frac{c^2-a^2}{c}<0.\label{eq:pistar}
+\end{equation}
+Assim, há dois equilíbrios de perda em utilidade esperada (um puro e um misto) e um equilíbrio neutro. No equilíbrio misto, existe probabilidade positiva do perfil $(N,N)$; portanto, a perda esperada não significa que todos os resultados realizados sejam negativos. O resultado ilustra que a estrutura estratégica pode ser tão importante quanto a comparação direta entre recompensas e custos.
+
+\subsection{Dominância de risco e estática comparativa}\label{subsec:risk}
+O equilíbrio $(N,N)$ domina $(E,E)$ em pagamento para todo $c>a>0$, mas a classificação por dominância de risco depende dos parâmetros. As perdas individuais decorrentes de um desvio unilateral em cada equilíbrio são, respectivamente,
+\begin{equation}
+ L_N=0-(a-c)=c-a,\qquad L_E=-c-(-a-c)=a.
+ \label{eq:deviation-loss}
+\end{equation}
+Como ambas são positivas, comparar os produtos $L_N^2$ e $L_E^2$, no critério de Harsanyi e Selten \cite{harsanyi}, equivale a comparar $c-a$ e $a$.
+\begin{proposition}[Limiar de dominância de risco]\label{prop:risk}
+Para $c>a>0$, $(E,E)$ domina estritamente pelo risco se $a<c<2a$; $(N,N)$ domina estritamente pelo risco se $c>2a$. Em $c=2a$, as perdas por desvio são iguais e não há dominância estrita pelo risco.
+\end{proposition}
+\begin{proof}
+Por \eqref{eq:deviation-loss}, $L_N>L_E$ equivale a $c>2a$, e $L_E>L_N$ equivale a $c<2a$. Alternativamente, em \eqref{eq:diff}, a diferença de pagamentos esperados quando $q=1/2$ é $a-c/2$, que é negativa, nula ou positiva conforme $c$ seja maior, igual ou menor que $2a$. Assim, $q_*>1/2$ equivale a $c>2a$, e $q_*<1/2$ equivale a $c<2a$.
+\end{proof}
+Mantendo $a>0$ fixo, a equação \eqref{eq:qstar} implica
+\begin{equation}
+ \frac{\partial q_*}{\partial c}=\frac{a}{c^2}>0.
+ \label{eq:comparative}
+\end{equation}
+A probabilidade de escalada no equilíbrio completamente misto aumenta com $c$. Isso não significa que um aumento do custo favoreça a escalada em geral: escalar é a única melhor resposta precisamente quando $q>q_*$; assim, o intervalo de crenças que favorece a escalada diminui quando $c$ aumenta. Em $c=2a$, o ponto de indiferença é $q_*=1/2$; nos limites $c\downarrow a$ e $c\to\infty$, ele se aproxima de $0$ e $1$, respectivamente. O resultado é uma propriedade da estrutura do equilíbrio misto, não uma previsão comportamental sobre agentes reais.
+
+\section{Verificação computacional}\label{sec:verification}
+
+A verificação computacional complementa as demonstrações analíticas apresentadas nas seções anteriores. Utilizamos dois procedimentos distintos: consultas de satisfatibilidade em aritmética linear real, executadas em SymPy, e verificação de termos de prova pelo núcleo do Lean. Esta seção descreve os protocolos, apresenta os resultados obtidos e delimita o alcance de cada método em relação aos enunciados matemáticos do trabalho.
+
+\subsection{Protocolo de satisfatibilidade em aritmética linear}
+Usamos SAT para denotar uma consulta satisfatível (\emph{satisfiable}) e UNSAT para uma consulta insatisfatível (\emph{unsatisfiable}). Para o Teorema~\ref{thm:dilma}, escrevemos $H=(a\geq0)\land(c>a)$. Para cada resultado $r$, perguntamos ao solucionador se existe um contraexemplo:
+\begin{equation}
+ \operatorname{SAT}\left(H\land U(r)\geq0\right).
+ \label{eq:sat-test}
+\end{equation}
+Se a fórmula for UNSAT, não existe par de números reais que satisfaça as hipóteses e viole a conclusão naquele ramo. O teste da necessidade procura um contraexemplo à implicação inversa: todas as utilidades negativas com $c\leq a$. O teste de consistência confirma separadamente que $H$ é satisfatível. O objeto retornado por \texttt{satisfiable} no caso SAT descreve uma atribuição booleana aos átomos da fórmula, não fornece necessariamente valores numéricos para as variáveis reais. Como exemplo escolhido independentemente do solucionador, $a=3$ e $c=5$ produzem $U(V)=-2$, $U(E)=-5$ e $U(D)=-8$.
+
+A Tabela~\ref{tab:tests} registra a execução efetiva do script do Apêndice~\ref{app:python} com SymPy 1.14.0. As quinze consultas possuem fórmulas estruturalmente distintas; o script rejeita repetições sintáticas, mas não exige independência lógica entre elas. Em particular, a consulta 07 é o caso de fronteira da consulta 12. A consulta 02 também verifica a desigualdade da melhor resposta em $(N,N)$, evitando repeti-la sob uma hipótese mais restritiva. As consultas 12 e 13 verificam as duas direções do caso não estrito, e as consultas 14 e 15 verificam os limiares algébricos de dominância de risco. Na consulta 09, as três somas de pagamentos de \eqref{eq:payoffpairs} são construídas explicitamente; o SymPy reduz automaticamente cada uma a $-2c$ antes de consultar a insatisfatibilidade de uma soma não negativa para $c>0$. Todas contêm apenas restrições lineares reais. O resultado SAT é esperado nas consultas 01 e 08; a coluna Situação indica se o resultado observado coincide com o esperado.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Resultados das quinze consultas simbólicas distintas executadas com SymPy 1.14.0.}
+\label{tab:tests}
+\begin{tabular}{@{}clcc@{}}
+\toprule
+Nº & Consulta & Resposta & Situação\\
+\midrule
+01 & Hipóteses consistentes & SAT & OK\\
+02 & Vitória não negativa & UNSAT & OK\\
+03 & Empate não negativo & UNSAT & OK\\
+04 & Derrota não negativa & UNSAT & OK\\
+05 & Necessidade da perda estrita & UNSAT & OK\\
+06 & Vitória não nula na fronteira & UNSAT & OK\\
+07 & Ganho positivo na fronteira & UNSAT & OK\\
+08 & Soma negativa com ganho positivo & SAT & OK\\
+09 & Soma do conflito não negativa & UNSAT & OK\\
+10 & Contraexemplo ao critério geral & UNSAT & OK\\
+11 & Desvio não prejudicial em (E,E) & UNSAT & OK\\
+12 & Ganho quando $c\geq a$ & UNSAT & OK\\
+13 & Ausência de ganho quando $c<a$ & UNSAT & OK\\
+14 & Limiar de risco de (N,N) & UNSAT & OK\\
+15 & Limiar de risco de (E,E) & UNSAT & OK\\
+\midrule
+\multicolumn{3}{l}{\textbf{Total}} & \textbf{15/15}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A enumeração dos perfis e a exclusão dos equilíbrios fora da diagonal na Proposição~\ref{prop:nash} são feitas na demonstração analítica, a partir das duas desigualdades verificadas nas consultas 02 e 11. A existência e a unicidade do equilíbrio completamente misto, a exclusão dos equilíbrios semimistos, o valor de $\pi_*$ e a derivada em \eqref{eq:comparative} são resultados analíticos; não são certificados diretamente pelo script LRA. Em particular, o produto $cq$ em \eqref{eq:diff}, com $c$ e $q$ variáveis, é não linear e está fora do domínio desse procedimento de decisão. Os testes 14 e 15 examinam apenas a redução linear do critério de risco, não uma formalização de todos os conceitos de teoria dos jogos.
+
+\subsection{Verificação formal em Lean 4 e controle de dependências}
+O Apêndice~\ref{app:lean} apresenta sete declarações de teoremas em Lean 4. O tipo indutivo \texttt{Outcome} possui três construtores, o que permite que a tática \texttt{cases} decomponha a proposição universal nos três casos exaustivos. A tática \texttt{linarith} é usada nas implicações lineares e \texttt{norm\_num} verifica desigualdades numéricas explícitas. A definição da função \texttt{utility} é marcada como \texttt{noncomputable} por trabalhar com números reais, e o teorema principal não postula $c\geq0$: essa condição decorre de $c>a\geq0$ na direção em que se demonstra a perda universal. O lema \texttt{bounded\_loss} estabelece negatividade pontual mediante limites, não a existência de uma margem uniforme. As duas últimas declarações verificam apenas desigualdades algébricas de melhor resposta e de comparação de perdas por desvio; não definem nem formalizam um equilíbrio de Nash completo. Conforme a Subseção~2.2, a aceitação pelo núcleo certifica os enunciados tal como escritos, não sua adequação aos conceitos da teoria dos jogos. A Tabela~\ref{tab:correspondence} explicita o escopo da correspondência.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Correspondência entre resultados analíticos, declarações Lean verificadas e consultas LRA executadas. O travessão indica ausência de teste ou de declaração correspondente. Na coluna Axiomas, $\mathcal{A}=\{\texttt{propext},\,\texttt{Classical.choice},\,\texttt{Quot.sound}\}$.}
+\label{tab:correspondence}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.75cm}>{\raggedright\arraybackslash}p{5.15cm}ll@{}}
+\toprule
+Resultado & Declaração Lean & Consulta & Axiomas\\
+\midrule
+Proposição~\ref{prop:literal} & \texttt{literal\_contradiction} & --- & Nenhum\\
+Teorema~\ref{thm:dilma} (equivalência estrita) & \texttt{all\_lose\_iff} & 01--05 & $\mathcal{A}$\\
+Corolário~\ref{cor:boundary} & \texttt{no\_winner\_iff} & 06, 07, 12, 13 & $\mathcal{A}$\\
+Teorema~\ref{thm:general} & \texttt{bounded\_loss} & 10 & $\mathcal{A}$\\
+Contraexemplo à recíproca da soma negativa & \texttt{negative\_sum\_counterexample} & 08 & $\mathcal{A}$\\
+Soma do conflito & --- & 09 & ---\\
+Proposição~\ref{prop:nash} (desigualdades) & \texttt{best\_response\_inequalities} & 02, 11 & $\mathcal{A}$\\
+Proposição~\ref{prop:risk} (limiar algébrico) & \texttt{risk\_dominance\_threshold} & 14, 15 & $\mathcal{A}$\\
+Equilíbrio misto, utilidade e derivada & --- & --- & ---\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Cada declaração possui um comando \texttt{\#print axioms} correspondente. Uma auditoria adequada deve verificar que não existem dependências axiomáticas não justificadas, como as introduzidas por uma lacuna de demonstração. A comunidade Mathlib descreve critérios de validação de provas, incluindo compilação do projeto, inspeção da abrangência da compilação, verificação do enunciado e auditoria axiomática \cite{audit}.
+
+A integração contínua de projetos Lean pode ser configurada por meio do Lake e da ação oficial do GitHub \texttt{leanprover/lean-action} \cite{action}. O repositório deste trabalho \cite{repo} executa, a cada envio de alterações ou solicitação de incorporação, duas tarefas independentes: verificação simbólica e verificação formal. Na revisão \texttt{97c5dd33895c4} (identificador completo na referência~\cite{repo}), ambas concluíram com sucesso na execução n.º 48186343859, de 8 de dezembro de 2026, com SymPy 1.14.0, Lean 4.19.0 e Mathlib 4.19.0, revisão \nolinkurl{c44e0c8ee63ca166450922a373c7409c5d26b00b}, registrada no manifesto de dependências da execução. O comando \texttt{\#print axioms} confirmou os conjuntos de axiomas da Tabela~\ref{tab:correspondence}, sem ocorrência de \texttt{sorryAx}. O código Lean compilado é idêntico ao do Apêndice~\ref{app:lean}. A tarefa simbólica executou a versão 2 do script; a versão 3, reproduzida no Apêndice~\ref{app:python}, foi executada localmente e difere apenas na escrita explícita das três somas da consulta 09, reduzidas à mesma expressão pelo SymPy.
+
+\section{Discussão e conclusão}\label{sec:conclusion}
+A análise permite resolver a ambiguidade aparente da declaração original. A palavra ganhar pode referir-se ao resultado nominal de uma competição, enquanto perder pode designar um resultado líquido negativo em relação a uma alternativa de referência. Sob essa distinção, a perda universal é logicamente consistente. No modelo simétrico elementar, o resultado é caracterizado exatamente pela condição $c>a$, e a fronteira $c=a$ separa a perda estrita da ausência de ganhos positivos.
+
+O critério de perda universal é mais exigente que a existência de uma soma negativa. Além disso, a conclusão independe da existência de um equilíbrio de Nash: ela é uma propriedade dos pagamentos individuais. Ao tornar endógena a ocorrência de confronto por meio do jogo de escalada, encontramos um mecanismo elementar no qual um equilíbrio estável e estrito pode ser inferior, para ambos os jogadores, a outro equilíbrio igualmente estrito, de não confrontação. Trata-se de uma falha de coordenação. O equilíbrio de não confrontação é sempre superior em pagamento; entretanto, a dominância de risco pode favorecer qualquer um dos equilíbrios puros, dependendo da razão $c/a$.
+
+Os limites da modelagem são importantes. Recompensas e custos foram postulados, não estimados a partir de dados. A população brasileira não é um conjunto de agentes homogêneos, e os efeitos de uma consulta política não se reduzem necessariamente a uma dimensão cardinal comum. A passagem da afirmação histórica para o modelo envolveu a escolha de um estado de referência, de predicados distintos e de uma estrutura particular de pagamentos. Outras formalizações igualmente consistentes podem resultar em critérios diferentes. Não se pode concluir, portanto, que um plebiscito específico produziria perdas para todos os indivíduos, nem atribuir essa proposição matemática à pessoa que inspirou o título.
+
+Do ponto de vista didático, o resultado é útil por mostrar que formalizar uma frase exige mais do que traduzi-la para uma linguagem de programação. É necessário escolher definições, expor hipóteses, distinguir propriedades que não são equivalentes e demonstrar exatamente o que se afirma. As demonstrações analíticas, as consultas de satisfatibilidade e a verificação pelo núcleo do Lean satisfazem esse objetivo para o modelo proposto, dentro do escopo das declarações formalizadas. A formalização integral dos conceitos de equilíbrio, incluindo o equilíbrio misto, constitui uma extensão possível.
+
+\section*{Declaração de uso de inteligência artificial}
+\addcontentsline{toc}{section}{Declaração de uso de inteligência artificial}
+Na elaboração deste trabalho foram utilizados modelos de linguagem de fronteira disponíveis à época: GPT (OpenAI), na redação do manuscrito, e Claude (Anthropic), na revisão técnica e editorial. O GPT elaborou os códigos de verificação, executou testes computacionais e registrou os códigos e resultados no repositório por meio de \emph{commits}, além de configurar a integração contínua no GitHub Actions. O autor revisou o conteúdo matemático, as demonstrações e os resultados das execuções aprovadas. A responsabilidade científica e editorial pelo conteúdo final é integralmente do autor.
+
+\phantomsection
+\addcontentsline{toc}{section}{Referências}
+\begingroup
+\normalsize
+\begin{thebibliography}{99}
+\setlength{\baselineskip}{12pt}
+\setlength{\itemsep}{1pt}
+\setlength{\parsep}{0pt}
+\interlinepenalty=10000
+% A URL indexada da matéria 926610 contém um segmento textual diferente do título.
+\bibitem{jornal} Jornal do Comércio (Porto Alegre, RS). Dilma se reúne com religiosos para desmentir boatos sobre aborto. 29 set. 2010. Matéria n.º 926610. \url{https://www.jornaldocomercio.com/politica/2010/09/926610-coligacoes-reforcam-compromissos-com-eleitor-gaucho.html}.
+\bibitem{video} Poder360. \emph{Dilma: ``Não acho que quem ganhar ou quem perder, nem quem ganhar ou perder'' --- 29.set.2010}. Registro audiovisual publicado em 5 dez. 2019; transcrição na descrição do vídeo. \url{https://www.youtube.com/watch?v=fVZywErGTc8}.
+\bibitem{jbr} Jornal de Brasília (Brasília, DF). Dilma se reúne com religiosos para desmentir boatos. 29 set. 2010, 15h19. \url{https://jornaldebrasilia.com.br/noticias/politica-e-poder/dilma-se-reune-com-religiosos-para-desmentir-boatos/}.
+\bibitem{correio} Correio Braziliense (Brasília, DF). Dilma diz que não vai propor flexibilização na legislação sobre aborto. 29 set. 2010, 16h17. \url{https://www.correiobraziliense.com.br/app/noticia/especiais/eleicoes2010/2010/09/29/capa_diversao_arte_old2018%2C215468/amp.shtml}.
+\bibitem{vnm} J. von Neumann e O. Morgenstern. \emph{Theory of Games and Economic Behavior}. Edição do sexagésimo aniversário. Princeton University Press, 2004 (obra original de 1944). \href{https://doi.org/10.1515/9781400829460}{doi:10.1515/9781400829460}.
+\bibitem{nash} J. F. Nash. Equilibrium points in n-person games. \emph{Proceedings of the National Academy of Sciences}, \textbf{36}(1), 48--49, 1950. \href{https://doi.org/10.1073/pnas.36.1.48}{doi:10.1073/pnas.36.1.48}.
+\bibitem{osborne} M. J. Osborne e A. Rubinstein. \emph{A Course in Game Theory}. MIT Press, 1994. ISBN 9780262650403. \url{https://mitpress.mit.edu/9780262650403/a-course-in-game-theory/}.
+\bibitem{schelling} T. C. Schelling. \emph{The Strategy of Conflict}. Harvard University Press, 1960. \url{https://books.google.com/books/about/The_Strategy_of_Conflict.html?id=vo-RvgEACAAJ}.
+\bibitem{lean} L. de Moura e S. Ullrich. The Lean 4 theorem prover and programming language. In \emph{Automated Deduction --- CADE 28}, LNCS \textbf{12699}, 625--635, 2021. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+\bibitem{mathlib} The mathlib Community. The Lean mathematical library. In \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs}, 367--381, 2020. \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+\bibitem{sympy} A. Meurer et al. SymPy: symbolic computing in Python. \emph{PeerJ Computer Science}, \textbf{3}, e103, 2017. \href{https://doi.org/10.7717/peerj-cs.103}{doi:10.7717/peerj-cs.103}.
+\bibitem{sympydoc} SymPy Development Team. \emph{SymPy Documentation: Logic Module}. \url{https://docs.sympy.org/latest/modules/logic.html}.
+\bibitem{skyrms} B. Skyrms. \emph{The Stag Hunt and the Evolution of Social Structure}. Cambridge University Press, 2004. \href{https://doi.org/10.1017/CBO9781139165228}{doi:10.1017/CBO9781139165228}.
+\bibitem{harsanyi} J. C. Harsanyi e R. Selten. \emph{A General Theory of Equilibrium Selection in Games}. MIT Press, 1988. ISBN 9780262081733. \url{https://mitpress.mit.edu/9780262081733/a-general-theory-of-equilibrium-selection-in-games/}.
+\bibitem{barrett} C. Barrett e C. Tinelli. Satisfiability modulo theories. In E. M. Clarke, T. A. Henzinger, H. Veith e R. Bloem (eds.), \emph{Handbook of Model Checking}, pp. 305--343. Springer, 2018. \href{https://doi.org/10.1007/978-3-319-10575-8_11}{doi:10.1007/978-3-319-10575-8\_11}.
+\bibitem{dutertre} B. Dutertre e L. de Moura. A fast linear-arithmetic solver for DPLL(T). In \emph{Computer Aided Verification (CAV 2006)}, LNCS \textbf{4144}, pp. 81--94. Springer, 2006. \href{https://doi.org/10.1007/11817963_11}{doi:10.1007/11817963\_11}.
+\bibitem{curry} M. H. Sørensen e P. Urzyczyn. \emph{Lectures on the Curry--Howard Isomorphism}. Studies in Logic and the Foundations of Mathematics, vol. 149. Elsevier, 2006. ISBN 9780444520777. \url{https://shop.elsevier.com/books/lectures-on-the-curry-howard-isomorphism/sorensen/978-0-444-52077-7}.
+\bibitem{audit} The mathlib Community. \emph{Did you prove it? Guidelines for a verified Lean proof}. \url{https://leanprover-community.github.io/did_you_prove_it.html}.
+\bibitem{action} Lean Project. \emph{lean-action: GitHub Action for Lean projects}. \url{https://github.com/leanprover/lean-action}.
+\bibitem{repo} O. L. Santos-Pereira. \emph{O teorema de Dilma Rousseff: repositório de código e resultados computacionais}. GitHub, 2026. \url{https://github.com/ozsp12/teorema_roussef}. Revisão: \nolinkurl{97c5dd33895c41750e723677834d52f70c1e360cb6418c3af649a8a3eac88a8c}. Registro de execução: \url{https://github.com/ozsp12/teorema_roussef/actions/runs/48186343859}. Acesso em 8 dez. 2026.
+\end{thebibliography}
+\endgroup
+
+\clearpage
+\appendix
+\section{Código Lean 4}\label{app:lean}
+O código abaixo corresponde ao módulo compilado e auditado em Lean 4.19.0 na revisão do repositório identificada na referência~\cite{repo}. Os lemas de melhores respostas e de dominância de risco têm escopo estritamente algébrico.
+\begin{Code}
+import Mathlib
+
+namespace DilmaRousseff
+
+inductive Outcome where
+  | win
+  | draw
+  | lose
+
+noncomputable def utility (a c : ℝ) : Outcome → ℝ
+  | .win  => a - c
+  | .draw => -c
+  | .lose => -a - c
+
+theorem literal_contradiction {X : Type} (x : X)
+    (G P : X → Prop)
+    (h₁ : ∀ y, ¬ (G y ∨ P y))
+    (h₂ : ∀ y, P y) : False := by
+  exact h₁ x (Or.inr (h₂ x))
+
+theorem all_lose_iff (a c : ℝ) (ha : 0 ≤ a) :
+    (∀ r : Outcome, utility a c r < 0) ↔ a < c := by
+  constructor
+  · intro h
+    have hw := h Outcome.win
+    change a - c < 0 at hw
+    linarith
+  · intro hc r
+    cases r <;> simp only [utility] <;> linarith
+
+theorem no_winner_iff (a c : ℝ) (ha : 0 ≤ a) :
+    (∀ r : Outcome, utility a c r ≤ 0) ↔ a ≤ c := by
+  constructor
+  · intro h
+    have hw := h Outcome.win
+    change a - c ≤ 0 at hw
+    linarith
+  · intro hc r
+    cases r <;> simp only [utility] <;> linarith
+
+theorem bounded_loss {I S : Type}
+    (b k : I → S → ℝ) (B : I → ℝ)
+    (hb : ∀ i s, b i s ≤ B i)
+    (hk : ∀ i s, B i < k i s) :
+    ∀ i s, b i s - k i s < 0 := by
+  intro i s
+  exact sub_neg.mpr (lt_of_le_of_lt (hb i s) (hk i s))
+
+theorem negative_sum_counterexample :
+    ∃ x y : ℝ, x + y < 0 ∧ 0 < x := by
+  refine ⟨1, -2, ?_, ?_⟩ <;> norm_num
+
+theorem best_response_inequalities (a c : ℝ)
+    (ha : 0 < a) (hc : a < c) :
+    a - c < 0 ∧ -a - c < -c := by
+  constructor <;> linarith
+
+theorem risk_dominance_threshold (a c : ℝ) :
+    (a < c - a ↔ 2 * a < c) ∧
+    (c - a < a ↔ c < 2 * a) := by
+  constructor <;> constructor <;> intro h <;> linarith
+
+#print axioms literal_contradiction
+#print axioms all_lose_iff
+#print axioms no_winner_iff
+#print axioms bounded_loss
+#print axioms negative_sum_counterexample
+#print axioms best_response_inequalities
+#print axioms risk_dominance_threshold
+
+end DilmaRousseff
+\end{Code}
+
+\enlargethispage{-2\baselineskip}
+\section{Script de verificação simbólica}\label{app:python}
+O script a seguir é o mesmo utilizado na execução local das consultas da Tabela~\ref{tab:tests}. A integração contínua executou a versão 2, equivalente após a simplificação automática da consulta 09, conforme a Subseção~8.2. A chamada \texttt{python verificacao\_dilma\_v3.py} reproduz a saída com SymPy 1.14.0. Cada consulta exige a resposta lógica esperada mediante uma asserção; fórmulas estruturalmente repetidas ou respostas inesperadas interrompem a execução.
+\begin{Code}
+"""Consultas LRA para o modelo; não compila código Lean."""
+from sympy import And, Or, symbols, satisfiable, __version__
+
+a, c, x, y, b, B, k = symbols('a c x y b B k', real=True)
+H = And(a >= 0, c > a)
+G = And(a > 0, c > a)
+F = And(a >= 0, c >= a, c <= a)
+U = (a-c, -c, -a-c)
+seen = set()
+
+
+def check(n, label, formula, expected):
+    assert formula not in seen, ('Consulta repetida', n)
+    seen.add(formula)
+    result = satisfiable(formula, use_lra_theory=True)
+    actual = 'UNSAT' if result is False else 'SAT'
+    assert actual == expected, (n, label, result)
+    print(f'{n:02} | {label} | {actual} | OK')
+
+
+if __name__ == '__main__':
+    print('SymPy', __version__)
+    check(1, 'Hipóteses consistentes', H, 'SAT')
+    labels = ('Vitória não negativa', 'Empate não negativo',
+              'Derrota não negativa')
+    for n, label, u in zip(range(2, 5), labels, U):
+        check(n, label, And(H, u >= 0), 'UNSAT')
+    check(5, 'Necessidade da perda estrita',
+          And(a >= 0, *(u < 0 for u in U), c <= a), 'UNSAT')
+    check(6, 'Vitória não nula na fronteira',
+          And(F, Or(a-c > 0, a-c < 0)), 'UNSAT')
+    check(7, 'Ganho positivo na fronteira',
+          And(F, Or(*(u > 0 for u in U))), 'UNSAT')
+    check(8, 'Soma negativa com ganho positivo',
+          And(x+y < 0, x > 0, y < 0), 'SAT')
+    check(9, 'Soma do conflito não negativa',
+          And(c > 0, Or((a-c)+(-a-c) >= 0,
+                        (-c)+(-c) >= 0,
+                        (-a-c)+(a-c) >= 0)), 'UNSAT')
+    check(10, 'Contraexemplo ao critério geral',
+          And(b <= B, B < k, b-k >= 0), 'UNSAT')
+    check(11, 'Desvio não prejudicial em (E,E)',
+          And(G, -a-c >= -c), 'UNSAT')
+    check(12, 'Ganho quando c >= a',
+          And(a >= 0, c >= a, Or(*(u > 0 for u in U))),
+          'UNSAT')
+    check(13, 'Ausência de ganho quando c < a',
+          And(a >= 0, c < a, *(u <= 0 for u in U)),
+          'UNSAT')
+    check(14, 'Limiar de risco de (N,N)',
+          And(G, Or(And(c-a > a, c <= 2*a),
+                    And(c-a <= a, c > 2*a))), 'UNSAT')
+    check(15, 'Limiar de risco de (E,E)',
+          And(G, Or(And(a > c-a, c >= 2*a),
+                    And(a <= c-a, c < 2*a))), 'UNSAT')
+    assert len(seen) == 15
+    print(f'TOTAL: {len(seen)}/15 consultas aprovadas.')
+\end{Code}
+
+\end{document}

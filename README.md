@@ -14,6 +14,12 @@ Este trabalho investiga as condições matemáticas sob as quais todos os partic
 
 **Palavras-chave:** lógica matemática; teoria dos jogos; equilíbrio de Nash; dominância de risco; verificação formal; Lean 4.
 
+## Manuscrito
+
+Osvaldo L. Santos-Pereira. *O teorema de Dilma Rousseff: uma formalização lógica e em teoria dos jogos da perda universal, com verificação simbólica em SymPy e verificação formal em Lean 4*.
+
+[Artigo em PDF](paper/teorema_dilma_rousseff_v7.pdf) · [Código-fonte LaTeX](paper/teorema_dilma_rousseff_v7.tex)
+
 ## Resultados teóricos
 
 Sejam $a\geq 0$ a recompensa bruta pela vitória e $c$ o custo comum. Para o conjunto de resultados $\mathcal{R}=\{V,E,D\}$, define-se
@@ -48,7 +54,7 @@ A dominância de risco favorece $(E,E)$ quando $a<c<2a$ e $(N,N)$ quando $c>2a$.
 | [`src/`](src/) | Demonstrações em Lean, verificações simbólicas e scripts de reprodução e auditoria. |
 | [`assets/`](assets/) | Diagramas e representações gráficas do modelo. |
 | [`results/`](results/) | Resultados computacionais em CSV e registros de execução. |
-| [`paper/`](paper/) | Manuscrito em preparação. |
+| [`paper/`](paper/) | Manuscrito completo em PDF e código-fonte LaTeX. |
 
 ## Verificação computacional
 
